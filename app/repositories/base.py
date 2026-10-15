@@ -88,6 +88,13 @@ class BaseAsyncRepository(Generic[ModelT]):
 
         return [saved_by_id[obj.id] for obj in objs]
 
+    # Возвращает, был ли документ: вызывающему коду (сервис удаления сцены) нужно
+    # отличить «удалили» от «и так не было», чтобы ответить 404.
+    async def delete_by_id(self, document_id: uuid.UUID) -> bool:
+        result = await self.collection.delete_one({"_id": document_id})
+
+        return result.deleted_count == 1
+
     @property
     def collection(self) -> AsyncCollection:
         return self.database[self.collection_name]
@@ -161,6 +168,9 @@ class BaseSyncRepository(Generic[ModelT]):
         saved_by_id = {saved.id: saved for saved in saved_documents}
 
         return [saved_by_id[obj.id] for obj in objs]
+
+    def delete_by_id(self, document_id: uuid.UUID) -> bool:
+        return self.collection.delete_one({"_id": document_id}).deleted_count == 1
 
     @property
     def collection(self) -> Collection:

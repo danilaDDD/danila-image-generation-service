@@ -10,6 +10,8 @@ from app.db.connection import (
     create_sync_database_factory,
     create_sync_mongo_client,
 )
+from app.repositories.async_repository import AsyncSceneRepository
+from app.repositories.sync_repository import SyncSceneRepository
 from settings.settings import load_settings, Settings
 
 
@@ -60,3 +62,21 @@ def test_database_factory(session_settings, test_mongo_client):
 @pytest.fixture(scope="session")
 def test_sync_database_factory(session_settings, test_sync_mongo_client):
     return create_sync_database_factory(test_sync_mongo_client, session_settings)
+
+
+def clean(test_sync_database_factory):
+    database = test_sync_database_factory()
+    for collection_name in database.list_collection_names():
+        database[collection_name].delete_many({})
+
+
+# Репозитории нужны и тестам репозиториев, и тестам session manager (проверка мимо менеджера),
+# поэтому живут в общем conftest.
+@pytest.fixture()
+def sync_scene_repository(test_sync_database_factory):
+    return SyncSceneRepository(test_sync_database_factory())
+
+
+@pytest.fixture()
+def async_scene_repository(test_database_factory):
+    return AsyncSceneRepository(test_database_factory())
