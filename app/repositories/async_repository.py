@@ -1,5 +1,8 @@
-import uuid
-from typing import Sequence
+from app.models.models import Scene
+from app.repositories.base import BaseAsyncRepository
 
-from pymongo import UpdateOne, ReturnDocument
+
+class AsyncSceneRepository(BaseAsyncRepository[Scene]):
+    collection_name: str = "scenes"
+    model: type[Scene] = Scene
 
