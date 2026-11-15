@@ -1,16 +1,20 @@
+# uv закреплён тем же бинарником, что и на хосте: lock-файл от локального uv
+# гарантированно разрешится образом сборки.
+FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
+
 FROM python:3.12-slim AS builder
 
-RUN python -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+COPY --from=uv /uv /uvx /usr/local/bin/
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+WORKDIR /app
 
+COPY pyproject.toml uv.lock ./
+# Dev-группа нужна: sh/run_test.sh гоняет pytest.
+RUN uv sync --frozen
 
 FROM python:3.12-slim AS final
 
-COPY --from=builder /opt/venv /opt/venv
+COPY --from=builder /app/.venv /opt/venv
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \

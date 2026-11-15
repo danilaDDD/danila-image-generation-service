@@ -1,0 +1,30 @@
+# Прод-надстройка над docker-compose.yml:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# На проде LLM — GigaChat (conf/.env.prod), локальная Ollama не нужна.
+services:
+  app:
+    # !override, а не обычное слияние: списки env_file склеиваются,
+    # и без него прод тянул бы conf/.env.dev, которого на сервере нет.
+    env_file: !override
+      - conf/.env.prod
+    volumes:
+      - ./certs:/app/certs:ro
+
+  worker:
+    env_file: !override
+      - conf/.env.prod
+    # Воркер в базовом файле ждёт ollama — на проде её нет.
+    depends_on: !override
+      app_db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Сертификат Минцифры для GigaChat: путь к нему — GIGACHAT_CA_BUNDLE_FILE.
+    volumes:
+      - ./certs:/app/certs:ro
+
+  # Сервис остаётся в базовом файле для локальной разработки; профиль,
+  # который никто не включает, не даёт ему стартовать на проде.
+  ollama:
+    profiles:
+      - local-llm

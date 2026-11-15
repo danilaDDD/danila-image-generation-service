@@ -23,6 +23,8 @@ services:
         condition: service_started
     volumes:
       - ./logs:/app/logs
+      # Картинки (STORAGE_DIR): пишет воркер, на хосте их раздаёт nginx
+      - ./media:/app/media
 
   worker:
     build:
@@ -39,8 +41,12 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      ollama:
+        condition: service_healthy
     volumes:
       - ./logs:/app/logs
+      # Картинки (STORAGE_DIR): пишет воркер, на хосте их раздаёт nginx
+      - ./media:/app/media
 
   app_db:
     image: mongo:7
@@ -70,6 +76,22 @@ services:
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:0.12.6
+    container_name: image_gen_ollama
+    restart: unless-stopped
+    ports:
+      # У Ollama нет аутентификации — только loopback, как и у остальных сервисов
+      - "127.0.0.1:11434:11434"
+    volumes:
+      # Модели весят гигабайты — держим их в томе, чтобы не качать заново
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -131,4 +153,6 @@ volumes:
   db_data:
     driver: local
   redis_data:
+    driver: local
+  ollama_data:
     driver: local

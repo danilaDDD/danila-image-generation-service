@@ -9,8 +9,12 @@ conf/.env.*
 logs/*.log
 env/
 venv/
+.venv/
 CLAUDE.md
 .claude/
 .superpowers/
 __pycache__/
 *.py[cod]
+
+media/
+AGENTS.md

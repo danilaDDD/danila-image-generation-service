@@ -1,0 +1,25 @@
+# Надстройка для IMAGE_PROVIDER=flux (локальный FLUX в воркере):
+#   docker compose -f docker-compose.yml -f docker-compose.flux.yml up -d worker
+# В отдельном файле, а не в docker-compose.yml: резервирование GPU требует
+# nvidia-container-toolkit и без GPU ломает `docker compose up` целиком,
+# а stub/gigachat-окружения должны подниматься как раньше, без тулкита.
+services:
+  worker:
+    # Пайплайн FLUX — ~12+ ГБ VRAM на процесс (image_generator держится
+    # cached_property на задачу), дефолтный prefork по числу ядер загрузил бы
+    # свою копию модели в каждый дочерний процесс и уперся в память GPU.
+    command: celery -A app.celery worker -l INFO --concurrency=1
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              capabilities: [gpu]
+    volumes:
+      # Веса (~20+ ГБ: transformer, T5-XXL, VAE) качаются из HF Hub при первом
+      # старте — без тома каждый recreate контейнера начинал бы скачивание заново.
+      - hf_cache:/root/.cache/huggingface
+
+volumes:
+  hf_cache:
+    driver: local
