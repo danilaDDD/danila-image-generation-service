@@ -2,7 +2,7 @@ from datetime import datetime
 from typing import Self
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import AnyHttpUrl, BaseModel
 
 from app.models.models import Scene, SceneState, SceneStatus
 
@@ -16,17 +16,24 @@ class SceneResponse(BaseModel):
 
     uuid: UUID
     status: SceneStatus
-    image_url: str | None
+    # AnyHttpUrl даёт в OpenAPI format: uri — Swagger UI рисует значение
+    # кликабельной ссылкой. В БД url хранится относительным, абсолютный
+    # собирается здесь из base_url запроса.
+    image_url: AnyHttpUrl | None
     error: str
 
     @classmethod
-    def from_scene(cls, scene: Scene, **overrides) -> Self:
+    def from_scene(cls, scene: Scene, base_url: str = "", **overrides) -> Self:
         # overrides нужны для 409: статус и image_url берутся из сцены, а error —
         # сообщение о конфликте, которого в документе нет.
+        image_url = scene.image_url
+        if image_url and base_url:
+            image_url = f"{base_url.rstrip('/')}/{image_url.lstrip('/')}"
+
         fields = {
             "uuid": scene.id,
             "status": scene.status,
-            "image_url": scene.image_url,
+            "image_url": image_url,
             "error": scene.error,
         }
 

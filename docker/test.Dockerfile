@@ -9,12 +9,15 @@ COPY --from=uv /uv /uvx /usr/local/bin/
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
+# venv сразу в /opt/venv: shebang в bin/* зашивает абсолютный путь,
+# и перенос /app/.venv в финальный образ ломал бы все entrypoint'ы.
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 # Dev-группа нужна: sh/run_test.sh гоняет pytest.
 RUN uv sync --frozen
 
 FROM python:3.12-slim AS final
 
-COPY --from=builder /app/.venv /opt/venv
+COPY --from=builder /opt/venv /opt/venv
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \

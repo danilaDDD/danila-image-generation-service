@@ -15,7 +15,7 @@ class SceneService:
         self.async_session_manager = async_session_manager
         self.process_scene_task = process_scene_task
 
-    async def create_scene(self, request: CreateSceneRequest) -> SceneResponse:
+    async def create_scene(self, request: CreateSceneRequest, base_url: str = "") -> SceneResponse:
         scene = Scene(
             user_id = request.user_id,
             images = [SceneImage(user_text = request.text)],
@@ -26,10 +26,11 @@ class SceneService:
 
         self.process_scene_task.delay(str(saved_scene.id))
 
-        return SceneResponse.from_scene(saved_scene)
+        return SceneResponse.from_scene(saved_scene, base_url = base_url)
 
     async def add_scene_image(
-            self, scene_uuid: UUID, request: AddSceneImageRequest) -> SceneResponse:
+            self, scene_uuid: UUID, request: AddSceneImageRequest,
+            base_url: str = "") -> SceneResponse:
         async with self.async_session_manager.start() as session_manager:
             scenes = session_manager.scenes
             scene = await self._get_scene_or_raise(scenes, scene_uuid)
@@ -54,13 +55,13 @@ class SceneService:
 
         self.process_scene_task.delay(str(scene.id))
 
-        return SceneResponse.from_scene(scene)
+        return SceneResponse.from_scene(scene, base_url = base_url)
 
-    async def get_scene(self, scene_uuid: UUID) -> SceneDetailResponse:
+    async def get_scene(self, scene_uuid: UUID, base_url: str = "") -> SceneDetailResponse:
         async with self.async_session_manager.start() as session_manager:
             scene = await self._get_scene_or_raise(session_manager.scenes, scene_uuid)
 
-        return SceneDetailResponse.from_scene(scene)
+        return SceneDetailResponse.from_scene(scene, base_url = base_url)
 
     @staticmethod
     async def _get_scene_or_raise(scenes: AsyncSceneRepository, scene_uuid: UUID) -> Scene:

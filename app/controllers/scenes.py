@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
 from app.exceptions import DocumentNotFoundError, SceneBusyError
@@ -21,9 +21,10 @@ CONFLICT_ERROR_MESSAGE = "Предыдущая генерация ещё вып�
 )
 async def create_scene(
         request: CreateSceneRequest,
+        http_request: Request,
         scene_service: SceneService = Depends(get_scene_service)) -> SceneResponse:
     """Создаёт сцену с первой репликой и ставит её генерацию в очередь."""
-    return await scene_service.create_scene(request)
+    return await scene_service.create_scene(request, base_url = str(http_request.base_url))
 
 
 @router.post(
@@ -43,10 +44,12 @@ async def create_scene(
 async def add_scene_image(
         scene_uuid: UUID,
         request: AddSceneImageRequest,
+        http_request: Request,
         scene_service: SceneService = Depends(get_scene_service)) -> SceneResponse | JSONResponse:
     """Добавляет реплику к сцене в терминальном статусе и ставит генерацию в очередь."""
+    base_url = str(http_request.base_url)
     try:
-        return await scene_service.add_scene_image(scene_uuid, request)
+        return await scene_service.add_scene_image(scene_uuid, request, base_url = base_url)
     except DocumentNotFoundError:
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND,
                             detail = "Сцена не найдена") from None
@@ -54,7 +57,8 @@ async def add_scene_image(
         return JSONResponse(
             status_code = status.HTTP_409_CONFLICT,
             content = SceneResponse.from_scene(
-                exc.scene, error = CONFLICT_ERROR_MESSAGE).model_dump(mode = "json"),
+                exc.scene, base_url = base_url,
+                error = CONFLICT_ERROR_MESSAGE).model_dump(mode = "json"),
         )
 
 
@@ -65,10 +69,11 @@ async def add_scene_image(
 )
 async def get_scene(
         scene_uuid: UUID,
+        http_request: Request,
         scene_service: SceneService = Depends(get_scene_service)) -> SceneDetailResponse:
     """Возвращает текущее состояние сцены; бот опрашивает его до терминального статуса."""
     try:
-        return await scene_service.get_scene(scene_uuid)
+        return await scene_service.get_scene(scene_uuid, base_url = str(http_request.base_url))
     except DocumentNotFoundError:
         raise HTTPException(status_code = status.HTTP_404_NOT_FOUND,
                             detail = "Сцена не найдена") from None

@@ -59,8 +59,11 @@ class Settings(BaseSettings):
     # Базовая директория картинок. В БД пишется только путь относительно неё,
     # чтобы переезд на другой сервер не требовал update_many по всем сценам.
     STORAGE_DIR: str = Field(default="media")
-    # Префикс URL, под которым nginx раздаёт STORAGE_DIR.
-    FILES_URL_PREFIX: str = Field(default="/files")
+    # Префикс URL, под которым отдаётся STORAGE_DIR. В dev — /media: совпадает
+    # с каталогом на диске, поэтому картинки открывает любой статический сервер
+    # из корня проекта (python -m http.server). На проде nginx раздаёт их под
+    # /files — задаётся через env.
+    FILES_URL_PREFIX: str = Field(default="/media")
 
     def get_mongo_url(self) -> str:
         if not self.MONGO_USER:

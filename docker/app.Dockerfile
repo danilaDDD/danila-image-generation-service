@@ -11,6 +11,9 @@ WORKDIR /app
 # Зависимости копируются отдельным слоем: lock не менялся — слой берётся из кэша,
 # даже когда исходники ниже поменялись.
 COPY pyproject.toml uv.lock ./
+# venv сразу в /opt/venv: shebang в bin/* зашивает абсолютный путь,
+# и перенос /app/.venv в финальный образ ломал бы все entrypoint'ы.
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv
 # --no-dev: pytest и coverage нужны только в тестовом образе.
 RUN uv sync --frozen --no-dev
 
@@ -21,7 +24,7 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends fonts-dejavu-core && \
     rm -rf /var/lib/apt/lists/*
 
-COPY --from=builder /app/.venv /opt/venv
+COPY --from=builder /opt/venv /opt/venv
 
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \

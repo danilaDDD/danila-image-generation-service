@@ -1,0 +1,70 @@
+/opt/venv/lib/python3.12/site-packages/celery/platforms.py:841: SecurityWarning: You're running the worker with superuser privileges: this is
+absolutely not recommended!
+
+Please specify a different user using the --uid option.
+
+User information: uid=0 euid=0 gid=0 egid=0
+
+  warnings.warn(SecurityWarning(ROOT_DISCOURAGED.format(
+ 
+ -------------- celery@2b71c0fe0187 v5.6.3 (recovery)
+--- ***** ----- 
+-- ******* ---- Linux-6.17.0-35-generic-x86_64-with-glibc2.41 2026-11-27 17:11:30
+- *** --- * --- 
+- ** ---------- [config]
+- ** ---------- .> app:         image_generation:0x7d2cb9c20980
+- ** ---------- .> transport:   redis://:**@redis:6379/0
+- ** ---------- .> results:     disabled://
+- *** --- * --- .> concurrency: 8 (prefork)
+-- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+--- ***** ----- 
+ -------------- [queues]
+                .> celery           exchange=celery(direct) key=celery
+                
+
+[tasks]
+  . app.tasks.scene_tasks.process_scene
+
+[2026-11-27 17:11:35,603: INFO/MainProcess] Connected to redis://:**@redis:6379/0
+[2026-11-27 17:11:35,613: INFO/MainProcess] mingle: searching for neighbors
+[2026-11-27 17:11:37,902: INFO/MainProcess] mingle: all alone
+[2026-11-27 17:11:38,107: INFO/MainProcess] celery@2b71c0fe0187 ready.
+[2026-11-27 17:11:44,493: INFO/MainProcess] Task app.tasks.scene_tasks.process_scene[56d42326-6d61-4de7-a297-4b07234f66e6] received
+[2026-11-27 17:26:56,481: INFO/ForkPoolWorker-7] HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+[2026-11-27 17:27:40,681: INFO/ForkPoolWorker-7] Task app.tasks.scene_tasks.process_scene[56d42326-6d61-4de7-a297-4b07234f66e6] succeeded in 955.5975102289995s: None
+
+worker: Warm shutdown (MainProcess)
+/opt/venv/lib/python3.12/site-packages/celery/platforms.py:841: SecurityWarning: You're running the worker with superuser privileges: this is
+absolutely not recommended!
+
+Please specify a different user using the --uid option.
+
+User information: uid=0 euid=0 gid=0 egid=0
+
+  warnings.warn(SecurityWarning(ROOT_DISCOURAGED.format(
+ 
+ -------------- celery@2b71c0fe0187 v5.6.3 (recovery)
+--- ***** ----- 
+-- ******* ---- Linux-6.17.0-35-generic-x86_64-with-glibc2.41 2026-11-27 17:36:42
+- *** --- * --- 
+- ** ---------- [config]
+- ** ---------- .> app:         image_generation:0x7da2f5fbc2c0
+- ** ---------- .> transport:   redis://:**@redis:6379/0
+- ** ---------- .> results:     disabled://
+- *** --- * --- .> concurrency: 8 (prefork)
+-- ******* ---- .> task events: OFF (enable -E to monitor tasks in this worker)
+--- ***** ----- 
+ -------------- [queues]
+                .> celery           exchange=celery(direct) key=celery
+                
+
+[tasks]
+  . app.tasks.scene_tasks.process_scene
+
+[2026-11-27 17:36:48,792: INFO/MainProcess] Connected to redis://:**@redis:6379/0
+[2026-11-27 17:36:48,802: INFO/MainProcess] mingle: searching for neighbors
+[2026-11-27 17:36:49,825: INFO/MainProcess] mingle: all alone
+[2026-11-27 17:36:49,856: INFO/MainProcess] celery@2b71c0fe0187 ready.
+[2026-11-27 17:42:04,920: INFO/MainProcess] Task app.tasks.scene_tasks.process_scene[08bd6fc7-9cfd-4438-982e-ca3b8cf637a1] received
+[2026-11-27 17:45:58,368: INFO/ForkPoolWorker-7] HTTP Request: POST http://ollama:11434/api/chat "HTTP/1.1 200 OK"
+[2026-11-27 17:46:24,051: INFO/ForkPoolWorker-7] Task app.tasks.scene_tasks.process_scene[08bd6fc7-9cfd-4438-982e-ca3b8cf637a1] succeeded in 259.12185573900024s: None

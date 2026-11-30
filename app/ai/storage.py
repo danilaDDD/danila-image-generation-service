@@ -29,6 +29,10 @@ class LocalStorage:
                 # на диске окажется файл с настоящим именем и нулевой длиной.
                 tmp_file.flush()
                 os.fsync(tmp_file.fileno())
+            # mkstemp создаёт файл с правами 600. Воркер в контейнере работает
+            # от root, поэтому без явного chmod файл не прочитают ни nginx,
+            # ни пользователь на хосте, открывающий ./media напрямую.
+            os.chmod(tmp_path, 0o644)
             os.replace(tmp_path, target)
         except OSError:
             Path(tmp_path).unlink(missing_ok = True)
