@@ -12,5 +12,5 @@ celery_app = Celery(
         broker=settings.CELERY_BROKER_URL,
         # Сюда перечисляются модули с задачами — именно модули, а не пакет:
         # __init__ пакета app.tasks пуст.
-        include = [],
+        include = ["app.tasks.scene_tasks"],
 )

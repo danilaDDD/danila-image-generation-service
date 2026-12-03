@@ -7,6 +7,8 @@ from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.database import Database
 
 from app.db.connection import get_async_database_factory
+from app.repositories.async_repository import AsyncSceneRepository
+from app.repositories.sync_repository import SyncSceneRepository
 
 RepositoryT = TypeVar("RepositoryT")
 
@@ -32,6 +34,10 @@ class AsyncSessionManager:
     def __init__(self, database_factory: Callable[[], AsyncDatabase]):
         self._database_factory = database_factory
         self._database = None
+
+    @property
+    def scenes(self) -> "AsyncSceneRepository":
+        return AsyncSceneRepository(self._database)
 
     def get_database(self) -> AsyncDatabase | None:
         return self._database
@@ -77,6 +83,10 @@ class SyncSessionManager:
     def __init__(self, database_factory: Callable[[], Database]):
         self._database_factory = database_factory
         self._database = None
+
+    @property
+    def scenes(self) -> SyncSceneRepository:
+        return SyncSceneRepository(self._database)
 
     def get_database(self) -> Database | None:
         return self._database

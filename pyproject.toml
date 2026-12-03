@@ -1,0 +1,45 @@
+# Проект — приложение, а не пакет: wheel собирать не нужно, достаточно
+# синхронизации окружения (uv sync), поэтому package = false ниже.
+[project]
+name = "image-generation-service"
+version = "0.1.0"
+description = "HTTP API диалоговой генерации изображений для Telegram-бота"
+requires-python = ">=3.12"
+# Границы — как раньше в requirements.txt: нижняя/верхняя зафиксированы,
+# точные версии фиксирует uv.lock (его надо коммитить вместе с этим файлом).
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic-settings",
+    "python-dotenv==1.2.2",
+    "pymongo>=4.15,<5",
+    "celery==5.6.3",
+    "redis==8.0.1",
+    "flower==2.0.1",
+    "aiologger",
+    "aiofiles",
+    "httpx>=0.28,<1",
+    "Pillow",
+    "langgraph>=1.2,<2",
+    "langchain-gigachat>=0.5,<0.6",
+    "langchain-ollama>=1.1,<2",
+    # Runtime провайдера flux: торч (~2+ ГБ) ставится и в образы, и локально.
+    "torch>=2.15,<3",
+    "diffusers>=0.43,<1",
+    "transformers>=5,<6",
+    "accelerate>=1,<2",
+    "safetensors>=0.8,<1",
+    "sentencepiece>=0.2,<1",
+]
+
+# Dev-зависимости (PEP 735): в прод-образ не попадают — app.Dockerfile
+# синхронизируется с --no-dev, а test.Dockerfile — без флага.
+[dependency-groups]
+dev = [
+    "pytest>=9.1,<10",
+    "pytest-asyncio>=1.4,<2",
+    "pytest-cov>=7,<8",
+]
+
+[tool.uv]
+package = false
