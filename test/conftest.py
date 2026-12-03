@@ -1,6 +1,5 @@
 import os
 
-os.environ['ENV'] = 'test'
 
 import pytest
 
